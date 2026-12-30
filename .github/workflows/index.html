@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kaza Namazım" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1b6b52" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <title>Kaza Namazım</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --surface: #ffffff;
+      --surface-pressed: #eaf3ef;
+      --border: #dfe6e1;
+      --primary: #1b6b52;
+      --primary-hover: #155641;
+      --primary-soft: #e6f2ed;
+      --text: #16241f;
+      --text-muted: #55665f;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --danger-border: #fecdca;
+      --shadow: 0 2px 10px rgba(22, 36, 31, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #e9eeea;
+      }
+      .app-shell {
+        width: 100%;
+        min-height: 760px;
+        max-height: 860px;
+        border-radius: 30px;
+        box-shadow: 0 20px 50px rgba(17, 34, 27, 0.14);
+        border: 1px solid #d7e0da;
+        overflow: hidden;
+      }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c6ddd3;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 18px 18px 24px;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .prayer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .prayer-card {
+      width: 100%;
+      flex: 1;
+      min-height: 92px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .prayer-card:hover {
+      border-color: #b7d2c6;
+    }
+
+    .prayer-card:active,
+    .prayer-card.pop {
+      transform: scale(0.975);
+      background: var(--surface-pressed);
+      border-color: var(--primary);
+    }
+
+    .prayer-count {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.14s ease;
+    }
+
+    .prayer-card.pop .prayer-count {
+      transform: scale(1.1);
+    }
+
+    .prayer-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    /* Settings */
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .settings-item:hover {
+      border-color: #b7d2c6;
+      background: #fbfdfb;
+    }
+
+    .settings-item:active {
+      transform: scale(0.985);
+    }
+
+    .settings-item.danger {
+      border-color: var(--danger-border);
+      background: #fffafa;
+    }
+
+    .settings-item.danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .settings-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .settings-item.danger .settings-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .settings-text {
+      flex: 1;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .settings-item.danger .settings-title {
+      color: var(--danger);
+    }
+
+    .settings-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Manual Adjust */
+    .manual-intro {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .manual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .manual-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(22, 36, 31, 0.04);
+    }
+
+    .manual-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .manual-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-btn:active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .manual-input {
+      width: 78px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      background: #ffffff;
+    }
+
+    .manual-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 107, 82, 0.14);
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 28, 23, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .modal p {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary,
+    .btn-danger {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 20px);
+      background: #16241f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-left">
+        <button id="backBtn" class="icon-btn" type="button" aria-label="Geri" style="display: none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <h1 id="headerTitle" class="app-title">Kaza Namazım</h1>
+      </div>
+
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Ayarlar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Ana Ekran -->
+    <main id="mainScreen" class="screen active">
+      <div id="prayerList" class="prayer-list"></div>
+    </main>
+
+    <!-- Ayarlar Ekranı -->
+    <section id="settingsScreen" class="screen" aria-label="Ayarlar">
+      <div class="settings-stack">
+        <button id="openManualBtn" class="settings-item" type="button">
+          <span class="settings-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+            </svg>
+          </span>
+          <span class="settings-text">
+            <span class="settings-title" style="display:block;">Sayaçları Manuel Ayarla</span>
+            <span class="settings-desc" style="display:block;">Tüm vakitlerin sayılarını tek seferde düzenle</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#85968f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+
+        <button id="openResetBtn" class="settings-item danger" type="button">
+          <span class="settings-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </span>
+          <span class="settings-text">
+            <span class="settings-title" style="display:block;">Sayaçları Sıfırla</span>
+            <span class="settings-desc" style="display:block;">Tüm kılınan namaz sayılarını sıfırlar (onay ister)</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Manuel Ayarlama Ekranı -->
+    <section id="manualScreen" class="screen" aria-label="Sayaçları Manuel Ayarla">
+      <p class="manual-intro">
+        Uygulamaya uzun süre girmediyseniz, tek tek basmak yerine tüm vakitlerin sayaçlarını aşağıdan doğrudan girebilirsiniz.
+      </p>
+      <div id="manualList" class="manual-list"></div>
+      <button id="saveManualBtn" class="primary-btn" type="button">Değişiklikleri Kaydet</button>
+    </section>
+
+    <!-- Sıfırlama Onay Penceresi -->
+    <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal">
+        <h2 id="resetModalTitle">Sayaçları sıfırla</h2>
+        <p>5 vakit kaza namazı sayacınızın tamamı 0 olarak sıfırlanacaktır. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?</p>
+        <div class="modal-actions">
+          <button id="cancelResetBtn" class="btn-secondary" type="button">Vazgeç</button>
+          <button id="confirmResetBtn" class="btn-danger" type="button">Evet, Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "kaza_namazim_counts_v1";
+      const PRAYERS = [
+        { key: "sabah", label: "Sabah" },
+        { key: "ogle", label: "Öğle" },
+        { key: "ikindi", label: "İkindi" },
+        { key: "aksam", label: "Akşam" },
+        { key: "yatsi", label: "Yatsı" }
+      ];
+
+      let counts = loadCounts();
+      let currentScreen = "main";
+      let toastTimer = null;
+
+      const headerTitle = document.getElementById("headerTitle");
+      const backBtn = document.getElementById("backBtn");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const mainScreen = document.getElementById("mainScreen");
+      const settingsScreen = document.getElementById("settingsScreen");
+      const manualScreen = document.getElementById("manualScreen");
+      const prayerList = document.getElementById("prayerList");
+      const manualList = document.getElementById("manualList");
+      const openManualBtn = document.getElementById("openManualBtn");
+      const openResetBtn = document.getElementById("openResetBtn");
+      const saveManualBtn = document.getElementById("saveManualBtn");
+      const resetModal = document.getElementById("resetModal");
+      const cancelResetBtn = document.getElementById("cancelResetBtn");
+      const confirmResetBtn = document.getElementById("confirmResetBtn");
+      const toastEl = document.getElementById("toast");
+
+      function defaultCounts() {
+        return { sabah: 0, ogle: 0, ikindi: 0, aksam: 0, yatsi: 0 };
+      }
+
+      function sanitizeInt(value) {
+        const parsed = parseInt(String(value).trim(), 10);
+        if (Number.isNaN(parsed) || parsed < 0) return 0;
+        return Math.min(parsed, 999999);
+      }
+
+      function loadCounts() {
+        const base = defaultCounts();
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            PRAYERS.forEach(function (p) {
+              base[p.key] = sanitizeInt(parsed[p.key]);
+            });
+          }
+        } catch (err) {
+          // Storage blocked or unavailable; keep in-memory defaults
+        }
+        return base;
+      }
+
+      function saveCounts() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(counts));
+        } catch (err) {
+          // Storage blocked or unavailable
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 1800);
+      }
+
+      function navigate(screen) {
+        currentScreen = screen;
+        mainScreen.classList.toggle("active", screen === "main");
+        settingsScreen.classList.toggle("active", screen === "settings");
+        manualScreen.classList.toggle("active", screen === "manual");
+
+        if (screen === "main") {
+          headerTitle.textContent = "Kaza Namazım";
+          backBtn.style.display = "none";
+          settingsBtn.style.display = "inline-flex";
+          renderMain();
+        } else if (screen === "settings") {
+          headerTitle.textContent = "Ayarlar";
+          backBtn.style.display = "inline-flex";
+          settingsBtn.style.display = "none";
+        } else if (screen === "manual") {
+          headerTitle.textContent = "Manuel Ayarla";
+          backBtn.style.display = "inline-flex";
+          settingsBtn.style.display = "none";
+          renderManual();
+        }
+      }
+
+      function renderMain() {
+        prayerList.innerHTML = "";
+        PRAYERS.forEach(function (p) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "prayer-card";
+          btn.setAttribute("aria-label", p.label + " namazı sayacı: " + counts[p.key]);
+
+          const countEl = document.createElement("span");
+          countEl.className = "prayer-count";
+          countEl.textContent = String(counts[p.key]);
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "prayer-name";
+          nameEl.textContent = p.label;
+
+          btn.appendChild(countEl);
+          btn.appendChild(nameEl);
+
+          btn.addEventListener("click", function () {
+            counts[p.key] = sanitizeInt(counts[p.key] + 1);
+            countEl.textContent = String(counts[p.key]);
+            btn.setAttribute("aria-label", p.label + " namazı sayacı: " + counts[p.key]);
+            saveCounts();
+            btn.classList.remove("pop");
+            void btn.offsetWidth;
+            btn.classList.add("pop");
+            setTimeout(function () {
+              btn.classList.remove("pop");
+            }, 130);
+            if (navigator.vibrate) {
+              try {
+                navigator.vibrate(20);
+              } catch (e) {}
+            }
+          });
+
+          prayerList.appendChild(btn);
+        });
+      }
+
+      function renderManual() {
+        manualList.innerHTML = "";
+        PRAYERS.forEach(function (p) {
+          const row = document.createElement("div");
+          row.className = "manual-row";
+
+          const label = document.createElement("label");
+          label.className = "manual-label";
+          label.htmlFor = "input-" + p.key;
+          label.textContent = p.label;
+
+          const controls = document.createElement("div");
+          controls.className = "manual-controls";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "step-btn";
+          minusBtn.textContent = "−";
+          minusBtn.setAttribute("aria-label", p.label + " azalt");
+
+          const input = document.createElement("input");
+          input.type = "number";
+          input.inputMode = "numeric";
+          input.min = "0";
+          input.max = "999999";
+          input.id = "input-" + p.key;
+          input.className = "manual-input";
+          input.value = String(counts[p.key]);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "step-btn";
+          plusBtn.textContent = "+";
+          plusBtn.setAttribute("aria-label", p.label + " artır");
+
+          minusBtn.addEventListener("click", function () {
+            const val = sanitizeInt(input.value);
+            input.value = String(Math.max(0, val - 1));
+          });
+
+          plusBtn.addEventListener("click", function () {
+            const val = sanitizeInt(input.value);
+            input.value = String(Math.min(999999, val + 1));
+          });
+
+          controls.appendChild(minusBtn);
+          controls.appendChild(input);
+          controls.appendChild(plusBtn);
+
+          row.appendChild(label);
+          row.appendChild(controls);
+          manualList.appendChild(row);
+        });
+      }
+
+      settingsBtn.addEventListener("click", function () {
+        navigate("settings");
+      });
+
+      backBtn.addEventListener("click", function () {
+        if (currentScreen === "manual") {
+          navigate("settings");
+        } else {
+          navigate("main");
+        }
+      });
+
+      openManualBtn.addEventListener("click", function () {
+        navigate("manual");
+      });
+
+      saveManualBtn.addEventListener("click", function () {
+        PRAYERS.forEach(function (p) {
+          const input = document.getElementById("input-" + p.key);
+          if (input) {
+            counts[p.key] = sanitizeInt(input.value);
+          }
+        });
+        saveCounts();
+        showToast("Sayaçlar kaydedildi");
+        navigate("main");
+      });
+
+      openResetBtn.addEventListener("click", function () {
+        resetModal.classList.add("open");
+      });
+
+      cancelResetBtn.addEventListener("click", function () {
+        resetModal.classList.remove("open");
+      });
+
+      confirmResetBtn.addEventListener("click", function () {
+        counts = defaultCounts();
+        saveCounts();
+        resetModal.classList.remove("open");
+        showToast("Tüm sayaçlar sıfırlandı");
+        navigate("main");
+      });
+
+      resetModal.addEventListener("click", function (event) {
+        if (event.target === resetModal) {
+          resetModal.classList.remove("open");
+        }
+      });
+
+      renderMain();
+    })();
+  </script>
+</body>
+</html>
