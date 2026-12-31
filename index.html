@@ -593,7 +593,11 @@
       const toastEl = document.getElementById("toast");
 
       let soundEnabled = true;
-      let isPlaying = false;
+      let audioCtx = null;
+      let audioBuffer = null;
+      let bufferSource = null;
+      let webAudioPlaying = false;
+      let loadingAudio = false;
 
       try {
         if ("audioSession" in navigator && navigator.audioSession) {
@@ -606,85 +610,162 @@
         if (savedSound === "false") soundEnabled = false;
       } catch (e) {}
 
-      if (neyAudio) {
-        neyAudio.volume = 0.85;
-        neyAudio.addEventListener("playing", function () {
-          isPlaying = true;
-          updateSoundUI();
-        });
-        neyAudio.addEventListener("pause", function () {
-          isPlaying = false;
-          updateSoundUI();
-        });
-        neyAudio.addEventListener("error", function () {
-          isPlaying = false;
-          updateSoundUI();
-        });
+      function isAnyPlaying() {
+        return webAudioPlaying || (neyAudio && !neyAudio.paused);
       }
 
       function updateSoundUI() {
-        const active = soundEnabled && !(!neyAudio || neyAudio.paused);
+        const active = isAnyPlaying();
         soundOnIcon.style.display = active ? "block" : "none";
         soundOffIcon.style.display = active ? "none" : "block";
         soundBtn.style.color = active ? "var(--primary)" : "var(--text-muted)";
         soundBtn.setAttribute("aria-label", active ? "Ney sesini kapat" : "Ney sesini aç");
       }
 
-      function playNeyNow(showHintOnBlock) {
-        if (!neyAudio) return;
-        const p = neyAudio.play();
-        if (p && typeof p.then === "function") {
-          p.then(function () {
-            isPlaying = true;
-            updateSoundUI();
-          }).catch(function (err) {
-            isPlaying = false;
-            updateSoundUI();
-            if (showHintOnBlock && toastEl) {
-              const name = err && err.name ? err.name : "";
-              if (name === "NotSupportedError") {
-                showToast("Ses dosyası açılamadı (ney_bg.mp3)");
-              } else {
-                showToast("Ney sesi için hoparlör simgesine dokunun");
-              }
-            }
-          });
+      function stopAllAudio() {
+        if (bufferSource) {
+          try { bufferSource.stop(); } catch (e) {}
+          try { bufferSource.disconnect(); } catch (e) {}
+          bufferSource = null;
         }
+        webAudioPlaying = false;
+        if (neyAudio && !neyAudio.paused) {
+          neyAudio.pause();
+        }
+        updateSoundUI();
+      }
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          try { audioCtx.resume(); } catch (e) {}
+        }
+      }
+
+      function startBufferLoop() {
+        if (!audioCtx || !audioBuffer) return false;
+        stopAllAudio();
+        const src = audioCtx.createBufferSource();
+        src.buffer = audioBuffer;
+        src.loop = true;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        bufferSource = src;
+        webAudioPlaying = true;
+        updateSoundUI();
+        return true;
+      }
+
+      function playWithFeedback(showToastMsgs) {
+        if (!soundEnabled) return;
+        ensureAudioCtx();
+
+        // 1. If buffer already decoded, start instantly via Web Audio API
+        if (audioBuffer && audioCtx) {
+          try {
+            if (startBufferLoop()) {
+              if (showToastMsgs) showToast("Ney sesi açıldı");
+              return;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Fallback to fetching & decoding via Web Audio API (most reliable on iOS Safari)
+        if (!loadingAudio && audioCtx) {
+          loadingAudio = true;
+          if (showToastMsgs) showToast("Ney sesi yükleniyor...");
+          fetch("ney_bg.mp3?v=2")
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.arrayBuffer();
+            })
+            .then(function (buf) {
+              return new Promise(function (resolve, reject) {
+                audioCtx.decodeAudioData(buf, resolve, reject);
+              });
+            })
+            .then(function (decoded) {
+              loadingAudio = false;
+              audioBuffer = decoded;
+              if (soundEnabled) {
+                startBufferLoop();
+                if (showToastMsgs) showToast("Ney sesi açıldı");
+              }
+            })
+            .catch(function (err) {
+              loadingAudio = false;
+              // 3. Final fallback to native <audio> tag
+              if (neyAudio) {
+                neyAudio.src = "ney_bg.mp3?v=2";
+                const p = neyAudio.play();
+                if (p && typeof p.then === "function") {
+                  p.then(function () {
+                    updateSoundUI();
+                  }).catch(function () {
+                    if (showToastMsgs) {
+                      showToast("Ses açılamadı (" + (err && err.message ? err.message : "hata") + ")");
+                    }
+                    updateSoundUI();
+                  });
+                }
+              } else if (showToastMsgs) {
+                showToast("Ses açılamadı: " + (err && err.message ? err.message : "hata"));
+              }
+            });
+          return;
+        }
+
+        // If audioCtx not available at all, use <audio>
+        if (neyAudio) {
+          const p = neyAudio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {
+              if (showToastMsgs) showToast("Ses başlatılamadı");
+            });
+          }
+        }
+      }
+
+      if (neyAudio) {
+        neyAudio.addEventListener("playing", updateSoundUI);
+        neyAudio.addEventListener("pause", updateSoundUI);
       }
 
       soundBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        if (!neyAudio) return;
-        if (neyAudio.paused) {
-          soundEnabled = true;
-          try {
-            window.localStorage.setItem(SOUND_KEY, "true");
-          } catch (e) {}
-          playNeyNow(true);
-        } else {
+        if (isAnyPlaying()) {
           soundEnabled = false;
-          try {
-            window.localStorage.setItem(SOUND_KEY, "false");
-          } catch (e) {}
-          neyAudio.pause();
+          try { window.localStorage.setItem(SOUND_KEY, "false"); } catch (e) {}
+          stopAllAudio();
+          showToast("Ney sesi kapatıldı");
+        } else {
+          soundEnabled = true;
+          try { window.localStorage.setItem(SOUND_KEY, "true"); } catch (e) {}
+          playWithFeedback(true);
         }
-        updateSoundUI();
       });
 
-      function onFirstUserGesture() {
-        if (soundEnabled && neyAudio && neyAudio.paused) {
-          playNeyNow(false);
+      document.addEventListener("click", function () {
+        if (soundEnabled && !isAnyPlaying() && !loadingAudio) {
+          playWithFeedback(false);
         }
-      }
-      document.addEventListener("touchend", onFirstUserGesture, { passive: true });
-      document.addEventListener("click", onFirstUserGesture, { passive: true });
+      }, { passive: true });
 
       document.addEventListener("visibilitychange", function () {
-        if (!neyAudio) return;
         if (document.hidden) {
-          neyAudio.pause();
-        } else if (soundEnabled) {
-          playNeyNow(false);
+          if (bufferSource) {
+            try { bufferSource.stop(); } catch (e) {}
+            bufferSource = null;
+            webAudioPlaying = false;
+          }
+          if (neyAudio && !neyAudio.paused) neyAudio.pause();
+          updateSoundUI();
+        } else if (soundEnabled && audioBuffer && audioCtx) {
+          ensureAudioCtx();
+          startBufferLoop();
         }
       });
 
