@@ -601,17 +601,32 @@
         soundBtn.setAttribute("aria-label", soundEnabled ? "Ney sesini kapat" : "Ney sesini aç");
       }
 
+      if (neyAudio) {
+        neyAudio.addEventListener("error", function () {
+          showToast("ney_bg.mp3 bulunamadı veya açılamadı");
+        });
+      }
+
       function tryStartAudio(fromGesture) {
         if (!soundEnabled || !neyAudio) return;
-        if (fromGesture && neyAudio.paused) {
-          const p = neyAudio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(function () {});
+        try {
+          if (neyAudio.readyState === 0) {
+            neyAudio.load();
           }
-        } else if (neyAudio.paused) {
           const p = neyAudio.play();
           if (p && typeof p.catch === "function") {
-            p.catch(function () {});
+            p.catch(function (err) {
+              if (fromGesture) {
+                const msg = (err && err.name === "NotAllowedError")
+                  ? "Ses için hoparlör simgesine dokunun"
+                  : "Ses başlatılamadı (" + (err && err.name ? err.name : "hata") + ")";
+                showToast(msg);
+              }
+            });
+          }
+        } catch (err) {
+          if (fromGesture) {
+            showToast("Ses başlatılamadı");
           }
         }
       }
