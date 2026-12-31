@@ -6,6 +6,9 @@ Kaza Namazım Uygulaması Kurulum Rehberi (Android)
 5. Uygulamayı aç: Kurulum bitince Aç butonuna dokun veya ana ekrandaki zümrüt yeşili hilal-yıldızlı Kaza Namazım ikonundan uygulamaya gir.
 
 Küçük notlar:
+
 • Verilerin telefonunda otomatik olarak saklanır, uygulamayı kapatınca silinmez.
+
 • Sağ üstteki hoparlör simgesinden ney sesini istediğin zaman açıp kapatabilirsin.
+
 • Sağ üstteki ayarlar simgesinden sayaçları toplu olarak değiştirebilir veya onaylayarak sıfırlayabilirsin.
