@@ -577,93 +577,6 @@
       const soundOnIcon = document.getElementById("soundOnIcon");
       const soundOffIcon = document.getElementById("soundOffIcon");
       const neyAudio = document.getElementById("neyAudio");
-      let soundEnabled = true;
-
-      try {
-        if ("audioSession" in navigator && navigator.audioSession) {
-          navigator.audioSession.type = "playback";
-        }
-      } catch (e) {}
-
-      try {
-        const savedSound = window.localStorage.getItem(SOUND_KEY);
-        if (savedSound === "false") soundEnabled = false;
-      } catch (e) {}
-
-      if (neyAudio) {
-        neyAudio.volume = 0.8;
-      }
-
-      function updateSoundUI() {
-        soundOnIcon.style.display = soundEnabled ? "block" : "none";
-        soundOffIcon.style.display = soundEnabled ? "none" : "block";
-        soundBtn.style.color = soundEnabled ? "var(--primary)" : "var(--text-muted)";
-        soundBtn.setAttribute("aria-label", soundEnabled ? "Ney sesini kapat" : "Ney sesini aç");
-      }
-
-      if (neyAudio) {
-        neyAudio.addEventListener("error", function () {
-          showToast("ney_bg.mp3 bulunamadı veya açılamadı");
-        });
-      }
-
-      function tryStartAudio(fromGesture) {
-        if (!soundEnabled || !neyAudio) return;
-        try {
-          if (neyAudio.readyState === 0) {
-            neyAudio.load();
-          }
-          const p = neyAudio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(function (err) {
-              if (fromGesture) {
-                const msg = (err && err.name === "NotAllowedError")
-                  ? "Ses için hoparlör simgesine dokunun"
-                  : "Ses başlatılamadı (" + (err && err.name ? err.name : "hata") + ")";
-                showToast(msg);
-              }
-            });
-          }
-        } catch (err) {
-          if (fromGesture) {
-            showToast("Ses başlatılamadı");
-          }
-        }
-      }
-
-      soundBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        soundEnabled = !soundEnabled;
-        try {
-          window.localStorage.setItem(SOUND_KEY, String(soundEnabled));
-        } catch (e) {}
-        updateSoundUI();
-        if (soundEnabled) {
-          tryStartAudio(true);
-        } else if (neyAudio) {
-          neyAudio.pause();
-        }
-      });
-
-      function onFirstUserGesture() {
-        if (soundEnabled && neyAudio && neyAudio.paused) {
-          tryStartAudio(true);
-        }
-      }
-      document.addEventListener("click", onFirstUserGesture, { passive: true });
-      document.addEventListener("touchend", onFirstUserGesture, { passive: true });
-
-      document.addEventListener("visibilitychange", function () {
-        if (!neyAudio) return;
-        if (document.hidden) {
-          neyAudio.pause();
-        } else if (soundEnabled) {
-          tryStartAudio(false);
-        }
-      });
-
-      updateSoundUI();
-      tryStartAudio(false);
       const backBtn = document.getElementById("backBtn");
       const settingsBtn = document.getElementById("settingsBtn");
       const mainScreen = document.getElementById("mainScreen");
@@ -679,7 +592,105 @@
       const confirmResetBtn = document.getElementById("confirmResetBtn");
       const toastEl = document.getElementById("toast");
 
-      function defaultCounts() {
+      let soundEnabled = true;
+      let isPlaying = false;
+
+      try {
+        if ("audioSession" in navigator && navigator.audioSession) {
+          navigator.audioSession.type = "playback";
+        }
+      } catch (e) {}
+
+      try {
+        const savedSound = window.localStorage.getItem(SOUND_KEY);
+        if (savedSound === "false") soundEnabled = false;
+      } catch (e) {}
+
+      if (neyAudio) {
+        neyAudio.volume = 0.85;
+        neyAudio.addEventListener("playing", function () {
+          isPlaying = true;
+          updateSoundUI();
+        });
+        neyAudio.addEventListener("pause", function () {
+          isPlaying = false;
+          updateSoundUI();
+        });
+        neyAudio.addEventListener("error", function () {
+          isPlaying = false;
+          updateSoundUI();
+        });
+      }
+
+      function updateSoundUI() {
+        const active = soundEnabled && !(!neyAudio || neyAudio.paused);
+        soundOnIcon.style.display = active ? "block" : "none";
+        soundOffIcon.style.display = active ? "none" : "block";
+        soundBtn.style.color = active ? "var(--primary)" : "var(--text-muted)";
+        soundBtn.setAttribute("aria-label", active ? "Ney sesini kapat" : "Ney sesini aç");
+      }
+
+      function playNeyNow(showHintOnBlock) {
+        if (!neyAudio) return;
+        const p = neyAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            isPlaying = true;
+            updateSoundUI();
+          }).catch(function (err) {
+            isPlaying = false;
+            updateSoundUI();
+            if (showHintOnBlock && toastEl) {
+              const name = err && err.name ? err.name : "";
+              if (name === "NotSupportedError") {
+                showToast("Ses dosyası açılamadı (ney_bg.mp3)");
+              } else {
+                showToast("Ney sesi için hoparlör simgesine dokunun");
+              }
+            }
+          });
+        }
+      }
+
+      soundBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (!neyAudio) return;
+        if (neyAudio.paused) {
+          soundEnabled = true;
+          try {
+            window.localStorage.setItem(SOUND_KEY, "true");
+          } catch (e) {}
+          playNeyNow(true);
+        } else {
+          soundEnabled = false;
+          try {
+            window.localStorage.setItem(SOUND_KEY, "false");
+          } catch (e) {}
+          neyAudio.pause();
+        }
+        updateSoundUI();
+      });
+
+      function onFirstUserGesture() {
+        if (soundEnabled && neyAudio && neyAudio.paused) {
+          playNeyNow(false);
+        }
+      }
+      document.addEventListener("touchend", onFirstUserGesture, { passive: true });
+      document.addEventListener("click", onFirstUserGesture, { passive: true });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!neyAudio) return;
+        if (document.hidden) {
+          neyAudio.pause();
+        } else if (soundEnabled) {
+          playNeyNow(false);
+        }
+      });
+
+      updateSoundUI();
+
+            function defaultCounts() {
         return { sabah: 0, ogle: 0, ikindi: 0, aksam: 0, yatsi: 0 };
       }
 
